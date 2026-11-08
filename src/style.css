@@ -750,3 +750,22 @@ footer span {
     white-space: nowrap;
   }
 }
+
+.referral-search {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px 0;
+}
+.referral-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #687971;
+  border-radius: 6px;
+}
+.search-count {
+  padding: 0 20px;
+  font-size: 13px;
+}

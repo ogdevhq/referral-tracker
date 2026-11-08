@@ -9,6 +9,7 @@ function App() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [filter, setFilter] = useState("all"),
+    [query, setQuery] = useState(""),
     [showNew, setShowNew] = useState(false);
   const [owner, setOwner] = useState("Jordan Lee"),
     [document, setDocument] = useState("Consultation notes"),
@@ -33,6 +34,17 @@ function App() {
   const coordinator = data?.user.role === "coordinator";
   const stalled = (at: string) =>
     Date.now() - Date.parse(at) > (data?.stalledDays || 7) * 86400000;
+  const visibleReferrals = (data?.referrals ?? []).filter(
+    (item) =>
+      (filter === "all" ||
+        (filter === "attention" &&
+          item.status !== "completed" &&
+          stalled(item.updatedAt)) ||
+        (filter === "scheduled" && item.status === "scheduled")) &&
+      `${item.id} ${item.patientName} ${item.specialty} ${item.owner}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   const act = (action: Action) => r && run(() => client.act(r.id, action));
   return (
     <div className="shell">
@@ -266,61 +278,57 @@ function App() {
                 </button>
               ))}
             </div>
+            <label className="referral-search">
+              Search referrals
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Patient, ID, specialty, or owner"
+              />
+            </label>
+            <p className="search-count" role="status">
+              {visibleReferrals.length} matching referrals
+            </p>
             <div className="referrals">
-              {data?.referrals
-                .filter(
-                  (r) =>
-                    filter === "all" ||
-                    (filter === "attention" &&
-                      r.status !== "completed" &&
-                      stalled(r.updatedAt)) ||
-                    (filter === "scheduled" && r.status === "scheduled"),
-                )
-                .map((item) => (
-                  <button
-                    key={item.id}
-                    className={`referral-card ${item.id === r?.id ? "selected" : ""}`}
-                    onClick={() => setSelected(item.id)}
-                  >
-                    <div className="card-top">
-                      <span className="id">{item.id}</span>
-                      <span className={`badge ${item.status}`}>
-                        {labels[item.status]}
+              {visibleReferrals.map((item) => (
+                <button
+                  key={item.id}
+                  className={`referral-card ${item.id === r?.id ? "selected" : ""}`}
+                  onClick={() => setSelected(item.id)}
+                >
+                  <div className="card-top">
+                    <span className="id">{item.id}</span>
+                    <span className={`badge ${item.status}`}>
+                      {labels[item.status]}
+                    </span>
+                  </div>
+                  <h3>
+                    {item.patientName}
+                    <span>↗</span>
+                  </h3>
+                  <div className="specialty">{item.specialty}</div>
+                  <div className="card-bottom">
+                    <span>{item.owner}</span>
+                    {stalled(item.updatedAt) && item.status !== "completed" ? (
+                      <span className="attention">◷ Follow up</span>
+                    ) : (
+                      <span>
+                        Updated{" "}
+                        {new Date(item.updatedAt).toLocaleDateString(
+                          undefined,
+                          { month: "short", day: "numeric" },
+                        )}
                       </span>
-                    </div>
-                    <h3>
-                      {item.patientName}
-                      <span>↗</span>
-                    </h3>
-                    <div className="specialty">{item.specialty}</div>
-                    <div className="card-bottom">
-                      <span>{item.owner}</span>
-                      {stalled(item.updatedAt) &&
-                      item.status !== "completed" ? (
-                        <span className="attention">◷ Follow up</span>
-                      ) : (
-                        <span>
-                          Updated{" "}
-                          {new Date(item.updatedAt).toLocaleDateString(
-                            undefined,
-                            { month: "short", day: "numeric" },
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              {data &&
-                data.referrals.filter(
-                  (r) =>
-                    filter === "all" ||
-                    (filter === "attention" &&
-                      r.status !== "completed" &&
-                      stalled(r.updatedAt)) ||
-                    (filter === "scheduled" && r.status === "scheduled"),
-                ).length === 0 && (
-                  <p className="empty">No referrals in this view.</p>
-                )}
+                    )}
+                  </div>
+                </button>
+              ))}
+              {data && visibleReferrals.length === 0 && (
+                <p className="empty">
+                  No referrals match. Clear your search or choose another view.
+                </p>
+              )}
               {!data && (
                 <p className="empty">Sign in to explore the care workspace.</p>
               )}
