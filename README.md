@@ -4,7 +4,7 @@ A complete synthetic referral workflow built with **React, TypeScript, Node.js/F
 
 ## Try it
 
-[Interactive demo](https://harvestmoonpete.github.io/referral-tracker/) · [Source](https://github.com/harvestmoonpete/referral-tracker)
+[Interactive demo](https://ogdevhq.github.io/referral-tracker/) · [Source](https://github.com/ogdevhq/referral-tracker)
 
 The public demo runs entirely in your browser. Its role selector is a **simulation**, not authentication. Data resets on refresh or with **Reset demo**. There are no actual patients, uploaded documents, messages, clinical advice, or external healthcare integrations.
 
