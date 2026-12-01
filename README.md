@@ -16,6 +16,13 @@ A two-minute walkthrough:
 4. Inspect the audit history and in-app updates. Switch to Sam Rivera: Alex's referrals and updates are absent.
 5. Create a referral, request an additional document, or change ownership. Reset to replay.
 
+## Features
+
+- **Two perspectives.** Care coordinators identify stalled work, request document information, assign owners, and schedule appointments. Patients see what happens next and only their own referrals.
+- **Explicit workflow.** Awaiting documents → ready to schedule → scheduled → completed. Invalid transitions are rejected.
+- **Audit trail and updates.** Every transition produces an audit event and an in-app notification.
+- **Search.** Search the current authorized referral list by patient name, referral ID, specialty, or owner. Search combines with the existing status filters and never expands account access.
+
 ## Run the real application
 
 Requires Docker with Compose v2:
@@ -77,16 +84,12 @@ For frontend development against Compose, the Vite proxy targets localhost:3000;
 
 Tests cover transitions, invalid operations, patient isolation, session cookies, invalid credentials, logout, audit/notification ownership, concurrent updates, and transaction rollback. The Compose integration suite uses the real HTTP API and PostgreSQL to exercise a complete referral, concurrent assignments, cross-patient denial, notifications, and logout. Run it repeatedly: each run creates its own synthetic referral.
 
+### Browser checks
+
+Run `npx playwright install chromium` once, then `npm run test:browser`. CI checks rendered text contrast on desktop and mobile, including populated workflow states, using axe. Tests serve the built app under its repository subpath. These focused checks do not establish full accessibility conformance.
+
 GitHub Actions runs checks, tests, builds, and Compose integration before publishing the Pages artifact. No API keys or paid services are required. Optional fonts load from Google Fonts with local fallbacks. Layout is responsive with labeled form controls, native keyboard controls, visible focus outlines, loading indicators, and inline errors.
 
 ## License
 
 MIT. Built as a portfolio demonstration using synthetic data only.
-
-### Browser contrast regression checks
-
-Run `npx playwright install chromium` once, then `npm run test:browser`. CI checks rendered text contrast on desktop and mobile, including populated workflow states, using axe. Tests serve the built app under its repository subpath. These focused checks do not establish full accessibility conformance.
-
-## Small improvement · November 7, 2026
-
-Search the current authorized referral list by patient name, referral ID, specialty, or owner. Search combines with the existing status filters and never expands account access.
