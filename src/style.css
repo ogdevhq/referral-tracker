@@ -568,6 +568,110 @@ h1 {
   font-size: 9px;
   margin-top: 6px;
 }
+.stage-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.stage-times div {
+  border: 1px solid #e1e7db;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.stage-times div.current {
+  border-color: #87ada0;
+  background: #f2f7f4;
+}
+.stage-times dt {
+  font-size: 9px;
+  color: #506348;
+}
+.stage-times dd {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stage-times dd small {
+  font-size: 9px;
+  font-weight: 400;
+  color: #506348;
+}
+.changes-only {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline-event {
+  display: flex;
+  gap: 13px;
+  padding: 12px 0;
+  position: relative;
+}
+.timeline-event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 24px;
+  bottom: -8px;
+  width: 1px;
+  background: #e1e7db;
+}
+.timeline-event i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9caaa;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.timeline-event.changed i {
+  background: #3f7a69;
+  box-shadow: 0 0 0 3px #dbeae3;
+}
+.timeline-event strong {
+  font-size: 11px;
+  font-weight: 500;
+}
+.status-change {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 9px;
+  font-weight: 500;
+  color: #24493f;
+  background: #e5f0eb;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.timeline-event small {
+  display: block;
+  color: #506348;
+  font-size: 9px;
+  margin-top: 6px;
+}
+.timeline-gap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 2px 0 2px 18px;
+  padding: 6px 10px;
+  font-size: 10px;
+  color: #5c4a1f;
+  background: #faf4e6;
+  border: 1px dashed #c4a463;
+  border-radius: 6px;
+}
+.timeline-gap.open {
+  border-style: solid;
+  font-weight: 600;
+}
 .empty {
   padding: 12px;
   color: #506348;

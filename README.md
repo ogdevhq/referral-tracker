@@ -13,7 +13,7 @@ A two-minute walkthrough:
 1. Select Alex Morgan's cardiology referral. Notice its missing letter and stalled indicator.
 2. Switch to Alex's patient perspective and select **Provide info** to record synthetic document metadata.
 3. Switch to Jordan's coordinator perspective, select the referral, and schedule a future appointment.
-4. Inspect the audit history and in-app updates. Switch to Sam Rivera: Alex's referrals and updates are absent.
+4. Inspect the audit timeline and in-app updates. Switch to Sam Rivera: Alex's referrals and updates are absent.
 5. Create a referral, request an additional document, or change ownership. Reset to replay.
 
 ## Features
@@ -21,6 +21,7 @@ A two-minute walkthrough:
 - **Two perspectives.** Care coordinators identify stalled work, request document information, assign owners, and schedule appointments. Patients see what happens next and only their own referrals.
 - **Explicit workflow.** Awaiting documents → ready to schedule → scheduled → completed. Invalid transitions are rejected.
 - **Audit trail and updates.** Every transition produces an audit event and an in-app notification.
+- **Audit timeline.** Each referral's activity reads as a timeline, newest first. Events record who acted (and in which role), the action, and the status before and after. Status changes carry a chip such as *Awaiting documents → Ready to schedule*. **Status changes only** hides assignments and repeat requests. Quiet periods at least as long as the attention threshold appear between events ("10 days without activity"). An open referral that has gone quiet ends with "No activity for 9 days. Follow up." Above the timeline, **time in each stage** totals how long the referral spent awaiting documents, ready to schedule, and scheduled, including re-entries after a new document request. Stage times come only from structured events. Older history without them still renders but shows no totals, rather than guesses.
 - **Search.** Search the current authorized referral list by patient name, referral ID, specialty, or owner. Search combines with the existing status filters and never expands account access.
 
 ## Run the real application
@@ -86,7 +87,18 @@ Tests cover transitions, invalid operations, patient isolation, session cookies,
 
 ### Browser checks
 
-Run `npx playwright install chromium` once, then `npm run test:browser`. CI checks rendered text contrast on desktop and mobile, including populated workflow states, using axe. Tests serve the built app under its repository subpath. These focused checks do not establish full accessibility conformance.
+Run `npx playwright install chromium` once, then `npm run test:browser`. The walkthrough test drives the browser simulation through the README walkthrough on desktop and mobile:
+- the stalled referral and its open gap;
+- the patient providing the letter;
+- the coordinator scheduling and completing it;
+- the status-only filter;
+- Sam's isolation;
+- create, request and assign;
+- reset.
+
+A second test confirms a past appointment is refused without touching the audit trail.
+
+With Compose running, `npm run test:e2e:live` repeats the core flow through nginx, Fastify and PostgreSQL with real demo sign-ins: create, provide, schedule, complete, reload for persistence, check Sam's isolation, and sign out. Each run creates its own referral, so it can repeat against persisted data. CI runs it after the integration script. CI checks rendered text contrast on desktop and mobile, including populated workflow states, using axe. Tests serve the built app under its repository subpath. These focused checks do not establish full accessibility conformance.
 
 GitHub Actions runs checks, tests, builds, and Compose integration before publishing the Pages artifact. No API keys or paid services are required. Optional fonts load from Google Fonts with local fallbacks. Layout is responsive with labeled form controls, native keyboard controls, visible focus outlines, loading indicators, and inline errors.
 

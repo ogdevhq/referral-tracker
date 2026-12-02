@@ -21,6 +21,11 @@ export type Event = {
   actor: string;
   message: string;
   at: string;
+  /** Structured audit fields. Absent on events recorded before they existed. */
+  role?: Role;
+  action?: Action["type"];
+  from?: Status;
+  to?: Status;
 };
 export type Notice = {
   id: string;
@@ -93,8 +98,78 @@ export function seed(now = new Date()): State {
         id: "E-1",
         referralId: "RF-1042",
         actor: "Jordan Lee",
-        message: "Requested referral letter",
+        role: "coordinator",
+        action: "request",
+        message: "Requested Referral letter",
+        from: "awaiting_documents",
+        to: "awaiting_documents",
         at: ago(9),
+      },
+      {
+        id: "E-2",
+        referralId: "RF-1044",
+        actor: "Jordan Lee",
+        role: "coordinator",
+        action: "request",
+        message: "Requested Referral letter",
+        from: "awaiting_documents",
+        to: "awaiting_documents",
+        at: ago(14),
+      },
+      {
+        id: "E-3",
+        referralId: "RF-1043",
+        actor: "Jordan Lee",
+        role: "coordinator",
+        action: "request",
+        message: "Requested Referral letter",
+        from: "awaiting_documents",
+        to: "awaiting_documents",
+        at: ago(5),
+      },
+      {
+        id: "E-4",
+        referralId: "RF-1044",
+        actor: "Alex Morgan",
+        role: "patient",
+        action: "receive",
+        message: "Recorded synthetic document: Referral letter",
+        from: "awaiting_documents",
+        to: "ready_to_schedule",
+        at: ago(4),
+      },
+      {
+        id: "E-5",
+        referralId: "RF-1043",
+        actor: "Sam Rivera",
+        role: "patient",
+        action: "receive",
+        message: "Recorded synthetic document: Referral letter",
+        from: "awaiting_documents",
+        to: "ready_to_schedule",
+        at: ago(2),
+      },
+      {
+        id: "E-6",
+        referralId: "RF-1044",
+        actor: "Jordan Lee",
+        role: "coordinator",
+        action: "assign",
+        message: "Assigned to Taylor Chen",
+        from: "ready_to_schedule",
+        to: "ready_to_schedule",
+        at: ago(2),
+      },
+      {
+        id: "E-7",
+        referralId: "RF-1044",
+        actor: "Taylor Chen",
+        role: "coordinator",
+        action: "schedule",
+        message: "Appointment scheduled",
+        from: "ready_to_schedule",
+        to: "scheduled",
+        at: ago(1),
       },
     ],
     notifications: [],
@@ -138,6 +213,7 @@ export function transition(
       throw new WorkflowError("Enter between 1 and 160 characters");
     return s.trim();
   };
+  const from = r.status;
   let message = "";
   switch (action.type) {
     case "assign":
@@ -210,7 +286,11 @@ export function transition(
     id: crypto.randomUUID(),
     referralId: id,
     actor: user.name,
+    role: user.role,
+    action: action.type,
     message,
+    from,
+    to: r.status,
     at: r.updatedAt,
   };
   state.events.push(event);

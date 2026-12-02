@@ -10,7 +10,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "tsc --noEmit",
     "test:integration": "node scripts/integration.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:e2e:live": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.0.2",
