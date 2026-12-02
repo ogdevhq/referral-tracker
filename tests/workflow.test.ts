@@ -17,7 +17,17 @@ test("complete workflow creates audit history and patient updates", () => {
   transition(s, users[0], "RF-1042", { type: "complete" });
   assert.equal(s.referrals[0].status, "completed");
   assert.equal(s.notifications.length, 3);
-  assert.equal(s.events.length, 4);
+  const own = s.events.filter((e) => e.referralId === "RF-1042");
+  assert.equal(own.length, 4);
+  assert.deepEqual(
+    own.map((e) => [e.role, e.action, e.from, e.to]),
+    [
+      ["coordinator", "request", "awaiting_documents", "awaiting_documents"],
+      ["patient", "receive", "awaiting_documents", "ready_to_schedule"],
+      ["coordinator", "schedule", "ready_to_schedule", "scheduled"],
+      ["coordinator", "complete", "scheduled", "completed"],
+    ],
+  );
 });
 test("invalid transitions and patient coordinator actions are rejected", () => {
   const s = seed();

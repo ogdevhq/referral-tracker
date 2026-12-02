@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { client, live, type Workspace } from "./api";
 import { users, labels, type Action } from "./domain";
+import { duration, stageTimes, timeline } from "./audit";
 import "./style.css";
 function App() {
   const [data, setData] = useState<Workspace | null>(null),
@@ -10,7 +11,8 @@ function App() {
     [busy, setBusy] = useState(false),
     [filter, setFilter] = useState("all"),
     [query, setQuery] = useState(""),
-    [showNew, setShowNew] = useState(false);
+    [showNew, setShowNew] = useState(false),
+    [changesOnly, setChangesOnly] = useState(false);
   const [owner, setOwner] = useState("Jordan Lee"),
     [document, setDocument] = useState("Consultation notes"),
     [patient, setPatient] = useState("alex"),
@@ -499,24 +501,82 @@ function App() {
                 <h3 className="section-title">
                   Activity <span>AUDIT HISTORY</span>
                 </h3>
-                {data?.events
-                  .filter((e) => e.referralId === r.id)
-                  .slice()
-                  .reverse()
-                  .map((e) => (
-                    <div className="event" key={e.id}>
-                      <i />
-                      <div>
-                        <strong>{e.message}</strong>
-                        <small>
-                          {e.actor} · {new Date(e.at).toLocaleString()}
-                        </small>
-                      </div>
-                    </div>
-                  ))}
-                {!data?.events.some((e) => e.referralId === r.id) && (
-                  <p className="empty">New updates will appear here.</p>
-                )}
+                {(() => {
+                  const stalledDays = data?.stalledDays || 7;
+                  const entries = timeline(r, data?.events ?? [], stalledDays);
+                  const stages = stageTimes(r, data?.events ?? []);
+                  const shown = entries
+                    .filter((x) => !changesOnly || x.kind === "gap" || x.changed)
+                    .reverse();
+                  if (!entries.length)
+                    return <p className="empty">New updates will appear here.</p>;
+                  return (
+                    <>
+                      {stages.length > 0 && (
+                        <dl className="stage-times" aria-label="Time in each stage">
+                          {stages.map((stage) => (
+                            <div
+                              key={stage.status}
+                              className={stage.current ? "current" : ""}
+                            >
+                              <dt>{stage.label}</dt>
+                              <dd>
+                                {duration(stage.ms)}
+                                {stage.current && <small> so far</small>}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      <label className="changes-only">
+                        <input
+                          type="checkbox"
+                          checked={changesOnly}
+                          onChange={(e) => setChangesOnly(e.target.checked)}
+                        />
+                        Status changes only
+                      </label>
+                      <ol className="timeline" aria-label={`Audit timeline for ${r.id}, newest first`}>
+                        {shown.map((x) =>
+                          x.kind === "gap" ? (
+                            <li
+                              key={`gap-${x.from}`}
+                              className={`timeline-gap ${x.open ? "open" : ""}`}
+                            >
+                              <span aria-hidden="true">◷</span>
+                              {x.open
+                                ? `No activity for ${x.days} days. Follow up.`
+                                : `${x.days} days without activity`}
+                            </li>
+                          ) : (
+                            <li
+                              key={x.event.id}
+                              className={`timeline-event ${x.event.action || ""} ${x.changed ? "changed" : ""}`}
+                            >
+                              <i aria-hidden="true" />
+                              <div>
+                                <strong>{x.event.message}</strong>
+                                {x.changed && (
+                                  <span className="status-change">
+                                    {labels[x.event.from!]} → {labels[x.event.to!]}
+                                  </span>
+                                )}
+                                <small>
+                                  {x.event.actor}
+                                  {x.event.role && ` (${x.event.role})`} ·{" "}
+                                  <time dateTime={x.event.at}>
+                                    {new Date(x.event.at).toLocaleString()}
+                                  </time>{" "}
+                                  · {duration(Date.now() - Date.parse(x.event.at))} ago
+                                </small>
+                              </div>
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                    </>
+                  );
+                })()}
               </div>
             </section>
           )}
